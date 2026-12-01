@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAREES WORLD</title>
+<style>
+:root{--wine:#9d174d;--pink:#fce7f3;--ink:#3b1728}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff8fb;color:var(--ink)}
+header{background:var(--wine);color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:25px;letter-spacing:1px}nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--wine);color:white;font-weight:700;cursor:pointer}
+nav button{background:#fff;color:var(--wine)}main{max-width:1100px;margin:28px auto;padding:0 18px}
+.hero{background:linear-gradient(120deg,#fce7f3,#fff);padding:28px;border-radius:18px;margin-bottom:22px}
+.hero h2{margin:0 0 8px;font-size:28px}.muted{color:#80576a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.product{background:white;border:1px solid #f0d4e0;border-radius:15px;overflow:hidden}
+.product img{width:100%;height:245px;object-fit:cover;background:#f8e8ef}
+.product .info{padding:14px}.product h3{margin:0 0 8px}.price{font-weight:800;color:var(--wine);font-size:19px}
+.product button{width:100%;margin-top:12px}
+.panel{background:#fff;border:1px solid #f0d4e0;border-radius:15px;padding:20px;margin-bottom:18px}
+input,textarea{width:100%;padding:12px;border:1px solid #e7c5d5;border-radius:9px;font:inherit;margin:7px 0 13px}
+label{font-weight:700;font-size:14px}textarea{min-height:85px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}.actions{display:flex;gap:8px}.actions button{flex:1}
+.danger{background:#b42318}.secondary{background:#6b5260}
+footer{text-align:center;padding:30px;color:#916b7c;font-size:13px}
+#message{padding:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;color:#854d0e;margin-top:12px}
+@media(max-width:600px){.row{grid-template-columns:1fr}header h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✿ SAREES WORLD</h1>
+  <nav><button onclick="showPage('shop')">Customer Shop</button><button onclick="showPage('admin')">Admin</button></nav>
+</header>
+<main>
+<section id="shop">
+  <div class="hero"><h2>Beautiful Sarees for Every Occasion</h2><div class="muted">Explore our collection and order your favourite saree.</div></div>
+  <div id="products" class="grid"></div>
+  <p id="empty" class="muted">No sarees have been added yet. Admin can add products from the Admin page.</p>
+</section>
+<section id="admin" class="hidden">
+  <div id="loginPanel" class="panel">
+    <h2>Admin Login</h2>
+    <p class="muted">First visit? Create a password for this browser. Later, use the same password to log in.</p>
+    <label>Admin email</label><input id="adminEmail" type="email" value="sairohan0018@gmail.com" readonly>
+    <label id="passLabel">Create admin password</label><input id="adminPass" type="password" placeholder="Choose a private password">
+    <button onclick="login()">Continue</button>
+    <div id="loginMsg" class="muted"></div>
+    <div id="securityNote" class="muted" style="font-size:12px;margin-top:12px">This local-only demo password is not secure authentication. Anyone with access to this browser profile may access its saved data.</div>
+  </div>
+  <div id="adminPanel" class="hidden">
+    <div class="panel">
+      <h2 id="formTitle">Add a Saree</h2>
+      <input id="editId" type="hidden">
+      <label>Saree name</label><input id="name" placeholder="e.g. Kanchipuram Silk Saree">
+      <div class="row"><div><label>Price (₹)</label><input id="price" type="number" min="0" placeholder="2500"></div>
+      <div><label>Photo</label><input id="photo" type="file" accept="image/*"></div></div>
+      <label>Description (optional)</label><textarea id="description" placeholder="Colour, fabric, details..."></textarea>
+      <button onclick="saveProduct()">Save Saree</button> <button class="secondary" onclick="resetForm()">Clear</button>
+    </div>
+    <div class="panel"><h2>Your Sarees</h2><div id="manageList"></div><button class="secondary" onclick="logout()">Log out</button></div>
+  </div>
+</section>
+</main>
+<footer>SAREES WORLD</footer>
+<script>
+const STORE='sarees_world_local_products_v1', PASS='sarees_world_local_admin_pass_v1';
+let products=JSON.parse(localStorage.getItem(STORE)||'[]');
+let loggedIn=false;
+function showPage(which){
+ document.getElementById('shop').classList.toggle('hidden',which!=='shop');
+ document.getElementById('admin').classList.toggle('hidden',which!=='admin');
+ renderProducts(); if(which==='admin') renderManage();
+}
+function persist(){localStorage.setItem(STORE,JSON.stringify(products));renderProducts();renderManage()}
+function renderProducts(){
+ const box=document.getElementById('products');box.innerHTML='';
+ document.getElementById('empty').classList.toggle('hidden',products.length>0);
+ products.forEach(p=>{
+  const el=document.createElement('article');el.className='product';
+  const img=document.createElement('img');img.src=p.photo||'';img.alt=p.name;
+  const info=document.createElement('div');info.className='info';
+  const h=document.createElement('h3');h.textContent=p.name;
+  const price=document.createElement('div');price.className='price';price.textContent='₹'+Number(p.price).toLocaleString('en-IN');
+  const desc=document.createElement('p');desc.className='muted';desc.textContent=p.description||'';
+  const b=document.createElement('button');b.textContent='Order on WhatsApp';b.onclick=()=>order(p.id);
+  info.append(h,price,desc,b);el.append(img,info);box.append(el);
+ });
+}
+function login(){
+ const entered=document.getElementById('adminPass').value;
+ const saved=localStorage.getItem(PASS);
+ const msg=document.getElementById('loginMsg');
+ if(!entered){msg.textContent='Please enter a password.';return}
+ if(!saved){localStorage.setItem(PASS,entered);msg.textContent='Password created on this browser. You are logged in.';}
+ else if(saved!==entered){msg.textContent='Incorrect password.';return}
+ else msg.textContent='Logged in.';
+ loggedIn=true;document.getElementById('loginPanel').classList.add('hidden');document.getElementById('adminPanel').classList.remove('hidden');renderManage();
+}
+function logout(){loggedIn=false;document.getElementById('adminPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('adminPass').value=''}
+function resetForm(){['editId','name','price','description'].forEach(id=>document.getElementById(id).value='');document.getElementById('photo').value='';document.getElementById('formTitle').textContent='Add a Saree'}
+function saveProduct(){
+ if(!loggedIn)return;
+ const name=document.getElementById('name').value.trim(),price=document.getElementById('price').value;
+ if(!name||price===''||Number(price)<0){alert('Enter a saree name and a valid price.');return}
+ const file=document.getElementById('photo').files[0],id=document.getElementById('editId').value;
+ const existing=products.find(p=>p.id===id);
+ const finish=(photo)=>{
+  const item={id:id||String(Date.now()),name,price:Number(price),description:document.getElementById('description').value.trim(),photo:photo||existing?.photo||''};
+  if(existing)products=products.map(p=>p.id===id?item:p);else products.unshift(item);
+  persist();resetForm();alert('Saree saved in this browser.');
+ };
+ if(file){const reader=new FileReader();reader.onload=()=>finish(reader.result);reader.readAsDataURL(file)}else finish('');
+}
+function renderManage(){
+ const box=document.getElementById('manageList');if(!box)return;box.innerHTML='';
+ if(!products.length){box.textContent='No sarees added yet.';return}
+ products.forEach(p=>{
+  const row=document.createElement('div');row.style.cssText='padding:12px 0;border-bottom:1px solid #f0d4e0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap';
+  const label=document.createElement('span');label.textContent=p.name+' — ₹'+p.price;
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>{document.getElementById('editId').value=p.id;document.getElementById('name').value=p.name;document.getElementById('price').value=p.price;document.getElementById('description').value=p.description||'';document.getElementById('formTitle').textContent='Edit Saree';window.scrollTo(0,0)};
+  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.onclick=()=>{if(confirm('Delete '+p.name+'?')){products=products.filter(x=>x.id!==p.id);persist()}};
+  actions.append(edit,del);row.append(label,actions);box.append(row);
+ });
+}
+function order(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ const name=prompt('Enter your name:');if(!name)return;
+ const phone=prompt('Enter your mobile number:');if(!phone)return;
+ const address=prompt('Enter your delivery address:');if(!address)return;
+ const msg=`SAREES WORLD ORDER%0A Saree: ${encodeURIComponent(p.name)}%0APrice: ₹${p.price}%0ACustomer: ${encodeURIComponent(name)}%0APhone: ${encodeURIComponent(phone)}%0ADelivery address: ${encodeURIComponent(address)}`;
+ window.open('https://wa.me/918712510649?text='+msg,'_blank');
+}
+renderProducts();
+</script>
+</body>
+</html>
